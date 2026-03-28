@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Behavior Reports - Parent Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #764ba2;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .reports-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .report-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .report-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateX(5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .report-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #667eea;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .report-rating {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.95em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .report-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            font-size: 0.95em;
+            color: #b0b0b0;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .report-description {
+            color: #d0d0d0;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .report-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85em;
+            color: #a0a0a0;
+        }
+
+        .view-details-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .view-details-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #a0a0a0;
+        }
+
+        .empty-state-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #d0d0d0;
+        }
+
+        .empty-state p {
+            font-size: 1.05em;
+            color: #a0a0a0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            background: rgba(102, 126, 234, 0.3);
+            color: #667eea;
+        }
+
+        .rating-display {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .report-header {
+                flex-direction: column;
+            }
+
+            .report-title {
+                min-width: auto;
+            }
+
+            .report-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .report-footer {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/parent-dashboard" class="back-link">← Back to Dashboard</a>
+
+        <div class="header">
+            <h1>📋 Student Behavior Reports</h1>
+        </div>
+
+        {% if reports %}
+            <div class="reports-list">
+                {% for report in reports %}
+                    <div class="report-item">
+                        <div class="report-header">
+                            <div class="report-title">{{ report.title }}</div>
+                            <div class="report-rating">
+                                <span class="rating-display">
+                                    {% for i in range(report.rating) %}⭐{% endfor %}
+                                    <span>{{ report.rating }}/5</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="report-meta">
+                            <div class="meta-item">
+                                <span class="category-badge">{{ report.category }}</span>
+                            </div>
+                            <div class="meta-item">
+                                📅 {{ report.created_at[:10] }}
+                            </div>
+                            <div class="meta-item">
+                                <span class="status-badge">{{ report.status }}</span>
+                            </div>
+                        </div>
+
+                        <div class="report-description">
+                            {{ report.description[:200] }}{% if report.description|length > 200 %}...{% endif %}
+                        </div>
+
+                        <div class="report-footer">
+                            <span>Report ID: #{{ report.id }}</span>
+                            <a href="/parent/behavior-reports/{{ report.id }}" class="view-details-btn">View Full Report →</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <h2>No Behavior Reports Yet</h2>
+                <p>Behavior reports from the warden will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Management - Warden Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium-extended.css') }}">
+    <style>
+        .table-container {
+            overflow-x: auto;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            animation: slideInUp 0.7s ease-out;
+        }
+
+        table thead {
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            color: var(--white);
+        }
+
+        table th {
+            padding: 18px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+
+        table td {
+            padding: 16px 18px;
+            border-bottom: 2px solid rgba(255, 0, 110, 0.1);
+            color: var(--dark);
+        }
+
+        table tbody tr {
+            transition: var(--transition);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        table tbody tr:hover {
+            background: rgba(255, 0, 110, 0.05);
+            transform: translateX(5px);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-good {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%);
+            color: var(--dark);
+        }
+
+        .status-check {
+            background: linear-gradient(135deg, #ffbe0b 0%, #ff9500 100%);
+            color: var(--dark);
+        }
+
+        .status-maintenance {
+            background: linear-gradient(135deg, #ff006e 0%, #d60052 100%);
+            color: var(--white);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(255, 0, 110, 0.15);
+            border: 2px solid rgba(255, 0, 110, 0.1);
+            transition: var(--transition);
+            animation: slideInUp 0.7s ease-out, zoomInBounce 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .summary-card:hover::before {
+            left: 100%;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 60px rgba(255, 0, 110, 0.25);
+        }
+
+        .summary-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        .summary-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gray-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .summary-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .guidelines-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.1);
+            border-left: 5px solid #00d9ff;
+            animation: slideInUp 0.7s ease-out 0.1s both;
+        }
+
+        .guidelines-card h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .guidelines-card ul {
+            margin-left: 20px;
+            color: var(--gray-dark);
+            line-height: 2;
+        }
+
+        .guidelines-card li {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .guidelines-card strong {
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .empty-text {
+            color: var(--gray-dark);
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            table {
+                font-size: 13px;
+            }
+
+            table th, table td {
+                padding: 12px;
+            }
+
+            .status-badge {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .guidelines-card ul {
+                margin-left: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛠️ Maintenance Management</h1>
+        <div class="header-actions">
+            <a href="{{ url_for('warden_dashboard') }}" class="logout-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-icon">🏢</div>
+                <div class="summary-title">Total Facilities</div>
+                <div class="summary-value">{{ facilities|length }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">✅</div>
+                <div class="summary-title">Good Status</div>
+                <div class="summary-value">{{ facilities|selectattr('status', 'equalto', 'Good')|list|length }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">⚠️</div>
+                <div class="summary-title">Check Required</div>
+                <div class="summary-value">{{ facilities|selectattr('status', 'equalto', 'Check Required')|list|length }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">🔴</div>
+                <div class="summary-title">Needs Maintenance</div>
+                <div class="summary-value">{{ facilities|selectattr('status', 'equalto', 'Needs Maintenance')|list|length }}</div>
+            </div>
+        </div>
+
+        <!-- Facility Health Report -->
+        <div class="section">
+            <h2>🏢 Facility Health Report</h2>
+            {% if facilities %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Facility</th>
+                            <th>Complaints</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for facility in facilities %}
+                        <tr>
+                            <td><strong>{{ facility.facility }}</strong></td>
+                            <td><span style="font-weight: 700; color: #ff006e;">{{ facility.complaints }}</span></td>
+                            <td>
+                                {% if facility.status == "Good" %}
+                                <span class="status-badge status-good">✓ {{ facility.status }}</span>
+                                {% elif facility.status == "Check Required" %}
+                                <span class="status-badge status-check">⚠ {{ facility.status }}</span>
+                                {% else %}
+                                <span class="status-badge status-maintenance">🔴 {{ facility.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-text">No facility data available</div>
+                <p style="color: var(--gray-dark); font-size: 14px;">Facility information will appear here once added.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Maintenance Guidelines -->
+        <div class="guidelines-card">
+            <h3>📋 Maintenance Guidelines</h3>
+            <ul>
+                <li><strong>✓ Good Status:</strong> No complaints or minimal issues. Continue regular maintenance schedule.</li>
+                <li><strong>⚠ Check Required:</strong> 1-2 complaints reported. Schedule inspection within a week.</li>
+                <li><strong>🔴 Needs Maintenance:</strong> 3+ complaints reported. Urgent maintenance required. Schedule immediately.</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; animation: fadeInUp 0.6s ease-out 0.2s both;">
+            <a href="{{ url_for('warden_dashboard') }}" style="color: #ff006e; text-decoration: none; font-weight: 700; transition: var(--transition);">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

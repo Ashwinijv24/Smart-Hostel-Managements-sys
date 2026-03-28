@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Pass Scan Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium-extended.css') }}">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .result-container {
+            width: 100%;
+            max-width: 700px;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .success-card {
+            background: linear-gradient(135deg, rgba(0, 245, 160, 0.1) 0%, rgba(0, 217, 255, 0.1) 100%);
+            border: 3px solid #00f5a0;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 245, 160, 0.3);
+            animation: zoomInBounce 0.8s ease-out;
+        }
+
+        .error-card {
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.1) 0%, rgba(255, 0, 110, 0.05) 100%);
+            border: 3px solid #ff006e;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(255, 0, 110, 0.3);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: shake 0.5s;
+        }
+
+        .approval-title {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .error-title {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff006e 0%, #d60052 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .approval-message {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .details-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #00d9ff;
+            text-align: left;
+            animation: slideInUp 0.7s ease-out 0.1s both;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 0, 110, 0.1);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 700;
+            color: var(--gray-dark);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            color: var(--dark);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .status-success {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%);
+            color: var(--dark);
+        }
+
+        .status-error {
+            background: linear-gradient(135deg, #ff006e 0%, #d60052 100%);
+            color: var(--white);
+        }
+
+        .error-code {
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.1) 0%, rgba(255, 0, 110, 0.05) 100%);
+            border-left: 4px solid #ff006e;
+            color: var(--dark);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 245, 160, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: var(--white);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.3);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 768px) {
+            .success-card, .error-card {
+                padding: 30px 20px;
+            }
+
+            .approval-title, .error-title {
+                font-size: 24px;
+            }
+
+            .approval-message {
+                font-size: 16px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container">
+        {% if success %}
+        <div class="success-card">
+            <div class="success-icon">✓</div>
+            <div class="approval-title">✅ GATE PASS APPROVED</div>
+            
+            <!-- Main Approval Message - Large and Prominent -->
+            <div style="background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%); padding: 30px 20px; border-radius: 15px; margin: 20px 0; box-shadow: 0 5px 15px rgba(0, 245, 160, 0.3); min-height: 80px; display: flex; align-items: center; justify-content: center;">
+                <p class="approval-message" style="font-size: 28px; color: #000; margin: 0; font-weight: 900; line-height: 1.4; text-align: center;">
+                    {% if message %}{{ message }}{% else %}✓ Gate pass verified successfully!{% endif %}
+                </p>
+            </div>
+            
+            {% if student_name %}
+            <div class="details-section">
+                <div class="detail-item">
+                    <span class="detail-label">👤 Student Name:</span>
+                    <span class="detail-value">{{ student_name }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">🆔 Student ID:</span>
+                    <span class="detail-value">{{ student_id }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">📅 Leave Period:</span>
+                    <span class="detail-value">{{ leave_dates }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">🚪 Exit Time:</span>
+                    <span class="detail-value">{{ exit_time }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">✅ Status:</span>
+                    <span class="detail-value">
+                        <span class="status-badge status-success">✓ EXITED</span>
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="action-buttons">
+                <a href="{{ url_for('watchman_scan_qr') }}" class="btn btn-primary">🔄 Scan Another QR</a>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="error-card">
+            <div class="error-icon">✗</div>
+            <div class="error-title">GATE PASS REJECTED</div>
+            <p class="approval-message">{{ message if message else '❌ Gate pass verification failed' }}</p>
+            
+            {% if code == "ALREADY_USED" %}
+            <div class="error-code">
+                <strong>Error Code:</strong> ALREADY_USED<br>
+                This gate pass has already been used. One-time use only.
+            </div>
+            {% elif code == "EXIT_CONFIRMED" %}
+            <div class="error-code">
+                <strong>Error Code:</strong> EXIT_CONFIRMED<br>
+                Exit has already been confirmed for this leave.
+            </div>
+            {% elif code == "NOT_YET_VALID" %}
+            <div class="error-code">
+                <strong>Error Code:</strong> NOT_YET_VALID<br>
+                This leave is not yet valid. Check the start date.
+            </div>
+            {% elif code == "EXPIRED" %}
+            <div class="error-code">
+                <strong>Error Code:</strong> EXPIRED<br>
+                This leave has expired. Check the end date.
+            </div>
+            {% elif code == "NOT_FOUND" %}
+            <div class="error-code">
+                <strong>Error Code:</strong> NOT_FOUND<br>
+                Leave request not found in the system.
+            </div>
+            {% elif code == "EMPTY" %}
+            <div class="error-code">
+                <strong>Error Code:</strong> EMPTY<br>
+                Please scan a valid QR code.
+            </div>
+            {% endif %}
+            {% endif %}
+            
+            <div class="action-buttons">
+                <a href="{{ url_for('watchman_scan_qr') }}" class="btn btn-primary">🔄 Try Again</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

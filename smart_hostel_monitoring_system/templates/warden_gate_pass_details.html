@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Pass Details - Warden Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium-extended.css') }}">
+    <style>
+        .detail-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #ff006e;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.1);
+            margin-bottom: 25px;
+            animation: slideInUp 0.6s ease-out;
+            transition: var(--transition);
+        }
+
+        .detail-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 0, 110, 0.2);
+        }
+
+        .detail-section h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .detail-item {
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 0, 110, 0.1);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .detail-label {
+            color: var(--gray-dark);
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            color: var(--dark);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .qr-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border-left: 5px solid #00d9ff;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.1);
+            margin-bottom: 30px;
+            animation: slideInUp 0.6s ease-out 0.1s both;
+        }
+
+        .qr-section h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d9ff 0%, #ff006e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .qr-code-display {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            display: inline-block;
+            border: 3px solid #ff006e;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.2);
+        }
+
+        .qr-code-display img {
+            max-width: 250px;
+            height: auto;
+            display: block;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-valid {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%);
+            color: var(--dark);
+        }
+
+        .status-used {
+            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
+            color: var(--white);
+        }
+
+        .status-expired {
+            background: linear-gradient(135deg, #ff006e 0%, #d60052 100%);
+            color: var(--white);
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #ffbe0b 0%, #ff9500 100%);
+            color: var(--dark);
+        }
+
+        .approval-status {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .approval-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .approved {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%);
+            color: var(--dark);
+        }
+
+        .pending {
+            background: linear-gradient(135deg, #ffbe0b 0%, #ff9500 100%);
+            color: var(--dark);
+        }
+
+        .rejected {
+            background: linear-gradient(135deg, #ff006e 0%, #d60052 100%);
+            color: var(--white);
+        }
+
+        .timeline {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #00d9ff;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.1);
+            margin-bottom: 30px;
+            animation: slideInUp 0.6s ease-out 0.2s both;
+        }
+
+        .timeline h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d9ff 0%, #ff006e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 0, 110, 0.1);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            width: 14px;
+            height: 14px;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            border-radius: 50%;
+            margin-top: 4px;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.3);
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-label {
+            color: var(--gray-dark);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timeline-value {
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 3px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 0, 110, 0.1);
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: var(--white);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.3);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(0, 217, 255, 0.05) 100%);
+            border-left: 4px solid #00d9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--dark);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, rgba(255, 190, 11, 0.1) 0%, rgba(255, 190, 11, 0.05) 100%);
+            border-left: 4px solid #ffbe0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--dark);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .success-box {
+            background: linear-gradient(135deg, rgba(0, 245, 160, 0.1) 0%, rgba(0, 245, 160, 0.05) 100%);
+            border-left: 4px solid #00f5a0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--dark);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .error-box {
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.1) 0%, rgba(255, 0, 110, 0.05) 100%);
+            border-left: 4px solid #ff006e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--dark);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .approval-status {
+                flex-direction: column;
+            }
+
+            .approval-badge {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎫 Gate Pass Details</h1>
+        <div class="header-actions">
+            <a href="{{ url_for('warden_gate_pass_management') }}" class="logout-btn">← Back to Gate Passes</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Status Alert -->
+        {% if details.status == 'VALID' %}
+            <div class="success-box">
+                ✓ Gate pass is valid and ready for use
+            </div>
+        {% elif details.status == 'ALREADY_USED' %}
+            <div class="info-box">
+                ℹ Gate pass has already been used (one-time use enforced)
+            </div>
+        {% elif details.status == 'EXIT_CONFIRMED' %}
+            <div class="success-box">
+                ✓ Exit has been confirmed and recorded
+            </div>
+        {% elif details.status == 'EXPIRED' %}
+            <div class="error-box">
+                ✗ Gate pass has expired (leave period ended)
+            </div>
+        {% elif details.status == 'NOT_YET_VALID' %}
+            <div class="warning-box">
+                ⚠ Gate pass is not yet valid (leave hasn't started)
+            </div>
+        {% elif details.status == 'NOT_FOUND' %}
+            <div class="error-box">
+                ✗ Gate pass not found
+            </div>
+        {% endif %}
+
+        <!-- QR Code Section -->
+        <div class="qr-section">
+            <h3>🔐 QR Code</h3>
+            {% if details.leave_id %}
+                <div class="qr-code-display">
+                    <img src="{{ url_for('api_generate_qr', leave_id=details.leave_id) }}" alt="Gate Pass QR Code">
+                </div>
+                <p style="margin-top: 15px; color: var(--gray-dark); font-size: 13px; font-weight: 700;">
+                    Leave ID: <strong style="color: #ff006e;">{{ details.leave_id }}</strong>
+                </p>
+            {% else %}
+                <p style="color: var(--gray-dark);">QR code not available</p>
+            {% endif %}
+        </div>
+
+        <!-- Student & Leave Information -->
+        <div class="details-grid">
+            <div class="detail-section">
+                <h3>👤 Student Information</h3>
+                <div class="detail-item">
+                    <span class="detail-label">Student ID:</span>
+                    <span class="detail-value">{{ details.student_id }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Name:</span>
+                    <span class="detail-value">{{ details.student_name }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email:</span>
+                    <span class="detail-value">{{ details.student_email }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Room No:</span>
+                    <span class="detail-value">{{ details.room_no }}</span>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3>📋 Leave Details</h3>
+                <div class="detail-item">
+                    <span class="detail-label">Reason:</span>
+                    <span class="detail-value">{{ details.reason }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Start Date:</span>
+                    <span class="detail-value">{{ details.start_date }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">End Date:</span>
+                    <span class="detail-value">{{ details.end_date }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Created:</span>
+                    <span class="detail-value">{{ details.created_at }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approval Status -->
+        <div class="detail-section">
+            <h3>✅ Approval Status</h3>
+            <div class="approval-status">
+                {% if details.parent_approval == 1 %}
+                    <span class="approval-badge approved">✓ Parent Approved</span>
+                {% elif details.parent_approval == 0 %}
+                    <span class="approval-badge rejected">✗ Parent Rejected</span>
+                {% else %}
+                    <span class="approval-badge pending">⏳ Parent Pending</span>
+                {% endif %}
+
+                {% if details.admin_approval == 1 %}
+                    <span class="approval-badge approved">✓ Admin Approved</span>
+                {% elif details.admin_approval == 0 %}
+                    <span class="approval-badge rejected">✗ Admin Rejected</span>
+                {% else %}
+                    <span class="approval-badge pending">⏳ Admin Pending</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Gate Pass Status -->
+        <div class="detail-section">
+            <h3>🎫 Gate Pass Status</h3>
+            <div class="detail-item">
+                <span class="detail-label">Status:</span>
+                <span class="status-badge {% if details.status == 'VALID' %}status-valid{% elif details.status == 'ALREADY_USED' %}status-used{% elif details.status == 'EXPIRED' %}status-expired{% else %}status-pending{% endif %}">
+                    {{ details.status }}
+                </span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Gate Pass Used:</span>
+                <span class="detail-value">{% if details.gate_pass_used %}<span style="color: #00f5a0;">✓ Yes</span>{% else %}<span style="color: #ff006e;">✗ No</span>{% endif %}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Exit Confirmed:</span>
+                <span class="detail-value">{% if details.exit_confirmed %}<span style="color: #00f5a0;">✓ Yes</span>{% else %}<span style="color: #ff006e;">✗ No</span>{% endif %}</span>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline">
+            <h3>📅 Timeline</h3>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-label">Leave Request Created</div>
+                    <div class="timeline-value">{{ details.created_at }}</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-label">Leave Period</div>
+                    <div class="timeline-value">{{ details.start_date }} to {{ details.end_date }}</div>
+                </div>
+            </div>
+            {% if details.gate_pass_used %}
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-label">Gate Pass Used</div>
+                    <div class="timeline-value">One-time use enforced</div>
+                </div>
+            </div>
+            {% endif %}
+            {% if details.exit_confirmed %}
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-label">Exit Confirmed</div>
+                    <div class="timeline-value">Student exit recorded</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{{ url_for('warden_gate_pass_management') }}" class="btn btn-secondary">← Back to List</a>
+            <button class="btn btn-primary" onclick="window.print()">🖨 Print Details</button>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Request Details - Student Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Particles */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 107, 107, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(78, 205, 196, 0.3) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Floating Background Shapes */
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float-random 15s ease-in-out infinite;
+        }
+
+        .shape-1 {
+            width: 100px;
+            height: 100px;
+            background: #667eea;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            background: #f093fb;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape-3 {
+            width: 80px;
+            height: 80px;
+            background: #4facfe;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float-random {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, -20px) rotate(90deg); }
+            50% { transform: translate(-20px, 20px) rotate(180deg); }
+            75% { transform: translate(20px, 20px) rotate(270deg); }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .back-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .page-header p {
+            font-size: 18px;
+            opacity: 0.9;
+            color: #b8c5d6;
+        }
+
+        .request-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .request-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .request-card:hover::before {
+            left: 100%;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .request-id {
+            font-size: 28px;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .status-badge.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #92400e;
+            border: 2px solid #f59e0b;
+        }
+
+        .status-badge.approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .status-badge.rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .detail-section {
+            background: rgba(102, 126, 234, 0.05);
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid #667eea;
+            animation: scaleIn 0.5s ease-out backwards;
+        }
+
+        .detail-section:nth-child(1) { animation-delay: 0.2s; }
+        .detail-section:nth-child(2) { animation-delay: 0.3s; }
+        .detail-section:nth-child(3) { animation-delay: 0.4s; }
+        .detail-section:nth-child(4) { animation-delay: 0.5s; }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .facilities-section {
+            background: rgba(16, 185, 129, 0.05);
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid #10b981;
+            margin-bottom: 30px;
+            animation: slideInLeft 0.8s ease-out 0.6s backwards;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .facilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .facility-item {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 12px 16px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #065f46;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .special-requirements {
+            background: rgba(245, 158, 11, 0.05);
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid #f59e0b;
+            margin-bottom: 30px;
+            animation: slideInRight 0.8s ease-out 0.8s backwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .requirements-text {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.6;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease-out 1s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 40px;
+            animation: fadeIn 2s ease-out 1.2s backwards;
+        }
+
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-link a:hover {
+            color: #f093fb;
+            text-decoration: underline;
+            transform: translateX(-5px);
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 28px;
+            }
+
+            .request-card {
+                padding: 30px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .request-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Shapes -->
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+
+    <div class="header">
+        <div class="header-content">
+            <a href="{{ url_for('pg_request') }}" class="logo">
+                <span class="logo-icon">📋</span>
+                <span>Request Details</span>
+            </a>
+            <div class="header-actions">
+                <a href="{{ url_for('pg_request') }}" class="back-btn">← Back to Requests</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>📄 PG Request Details</h1>
+            <p>View your accommodation request information and status</p>
+        </div>
+
+        {% if request %}
+        <div class="request-card">
+            <div class="request-header">
+                <div class="request-id">Request #{{ request[0] }}</div>
+                <div class="status-badge {{ request[8].lower() }}">
+                    {% if request[8] == 'Pending' %}
+                        ⏳ {{ request[8] }}
+                    {% elif request[8] == 'Approved' %}
+                        ✅ {{ request[8] }}
+                    {% else %}
+                        ❌ {{ request[8] }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <!-- Personal Information -->
+                <div class="detail-section">
+                    <div class="section-title">
+                        <span class="section-icon">👤</span>
+                        Personal Information
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Full Name</span>
+                        <span class="detail-value">{{ request[2] or 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Email</span>
+                        <span class="detail-value">{{ request[9] or 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Phone</span>
+                        <span class="detail-value">{{ request[10] or 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Gender</span>
+                        <span class="detail-value">{{ request[11] or 'N/A' }}</span>
+                    </div>
+                </div>
+
+                <!-- Budget & Location -->
+                <div class="detail-section">
+                    <div class="section-title">
+                        <span class="section-icon">💰</span>
+                        Budget & Location
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Budget Range</span>
+                        <span class="detail-value">₹{{ request[3] }} - ₹{{ request[4] }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Preferred Area</span>
+                        <span class="detail-value">{{ request[5] }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Office Location</span>
+                        <span class="detail-value">{{ request[12] or 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Distance Preference</span>
+                        <span class="detail-value">{{ request[13] or 'N/A' }}</span>
+                    </div>
+                </div>
+
+                <!-- Preferences -->
+                <div class="detail-section">
+                    <div class="section-title">
+                        <span class="section-icon">🎯</span>
+                        Preferences
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Sharing Type</span>
+                        <span class="detail-value">{{ request[6] }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Safety Preference</span>
+                        <span class="detail-value">{{ request[14] or 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Request Date</span>
+                        <span class="detail-value">{{ request[7] }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facilities -->
+            {% if request[15] %}
+            <div class="facilities-section">
+                <div class="section-title">
+                    <span class="section-icon">🏠</span>
+                    Required Facilities
+                </div>
+                <div class="facilities-grid">
+                    {% for facility in request[15].split(', ') %}
+                    <div class="facility-item">{{ facility }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Special Requirements -->
+            {% if request[16] %}
+            <div class="special-requirements">
+                <div class="section-title">
+                    <span class="section-icon">📝</span>
+                    Special Requirements
+                </div>
+                <div class="requirements-text">{{ request[16] }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{{ url_for('pg_request') }}" class="btn btn-outline">← Back to Requests</a>
+                <a href="{{ url_for('pg_finder') }}" class="btn btn-primary">🔍 Find Matching PGs</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="request-card">
+            <div style="text-align: center; padding: 60px 20px;">
+                <div style="font-size: 80px; margin-bottom: 20px; opacity: 0.5;">📋</div>
+                <h3 style="font-size: 24px; margin-bottom: 10px; color: #333;">Request Not Found</h3>
+                <p style="font-size: 16px; color: #666; margin-bottom: 30px;">The requested PG accommodation request could not be found.</p>
+                <a href="{{ url_for('pg_request') }}" class="btn btn-primary">← Back to Requests</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Back Link -->
+        <div class="back-link">
+            <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

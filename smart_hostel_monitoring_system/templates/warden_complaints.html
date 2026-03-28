@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints Management - Warden Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium-extended.css') }}">
+    <style>
+        .complaint-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #ff006e;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.1);
+            transition: var(--transition);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .complaint-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 0, 110, 0.2);
+        }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .complaint-title {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 18px;
+        }
+
+        .complaint-meta {
+            font-size: 13px;
+            color: var(--gray-dark);
+            margin: 5px 0;
+        }
+
+        .complaint-description {
+            color: var(--gray-dark);
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 0, 110, 0.05);
+            border-radius: 10px;
+            border-left: 3px solid #00d9ff;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-open {
+            background: linear-gradient(135deg, #ff006e 0%, #d60052 100%);
+            color: var(--white);
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #ffbe0b 0%, #ff9500 100%);
+            color: var(--dark);
+        }
+
+        .status-fixed {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9ff 100%);
+            color: var(--dark);
+        }
+
+        .status-form {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-form select {
+            padding: 10px 15px;
+            border: 2px solid rgba(255, 0, 110, 0.2);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--white);
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        .status-form select:focus {
+            outline: none;
+            border-color: #ff006e;
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.2);
+        }
+
+        .status-form button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+        }
+
+        .status-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(255, 0, 110, 0.15);
+            border: 2px solid rgba(255, 0, 110, 0.1);
+            transition: var(--transition);
+            animation: slideInUp 0.7s ease-out, zoomInBounce 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .summary-card:hover::before {
+            left: 100%;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 60px rgba(255, 0, 110, 0.25);
+        }
+
+        .summary-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        .summary-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gray-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .summary-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .empty-text {
+            color: var(--gray-dark);
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .complaint-header {
+                flex-direction: column;
+            }
+
+            .status-form {
+                flex-direction: column;
+            }
+
+            .status-form select,
+            .status-form button {
+                width: 100%;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Complaints Management</h1>
+        <div class="header-actions">
+            <a href="{{ url_for('warden_dashboard') }}" class="logout-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-icon">📋</div>
+                <div class="summary-title">Total Complaints</div>
+                <div class="summary-value">{{ complaints|length }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">🔴</div>
+                <div class="summary-title">Open</div>
+                <div class="summary-value">{{ complaints|selectattr('5', 'equalto', 'Open')|list|length }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">⏳</div>
+                <div class="summary-title">Pending</div>
+                <div class="summary-value">{{ complaints|selectattr('5', 'equalto', 'Pending')|list|length }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">✅</div>
+                <div class="summary-title">Fixed</div>
+                <div class="summary-value">{{ complaints|selectattr('5', 'equalto', 'Fixed')|list|length }}</div>
+            </div>
+        </div>
+
+        <!-- Complaints Section -->
+        <div class="section">
+            <h2>🔧 All Complaints</h2>
+            
+            {% if complaints %}
+                {% for complaint in complaints %}
+                <div class="complaint-card">
+                    <div class="complaint-header">
+                        <div>
+                            <div class="complaint-title">{{ complaint[2] }}</div>
+                            <div class="complaint-meta">📌 Student: {{ complaint[1] }}</div>
+                            <div class="complaint-meta">📅 Date: {{ complaint[4] }}</div>
+                        </div>
+                        <span class="status-badge status-{{ complaint[5].lower() }}">{{ complaint[5] }}</span>
+                    </div>
+                    <div class="complaint-description">
+                        <strong>Description:</strong> {{ complaint[3] }}
+                    </div>
+                    <form method="POST" action="{{ url_for('update_complaint_status', complaint_id=complaint[0]) }}" class="status-form">
+                        <select name="status" required>
+                            <option value="Open" {% if complaint[5] == 'Open' %}selected{% endif %}>🔴 Open</option>
+                            <option value="Pending" {% if complaint[5] == 'Pending' %}selected{% endif %}>⏳ Pending</option>
+                            <option value="Fixed" {% if complaint[5] == 'Fixed' %}selected{% endif %}>✅ Fixed</option>
+                        </select>
+                        <button type="submit">Update Status</button>
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-text">No complaints recorded yet</div>
+                <p style="color: var(--gray-dark); font-size: 14px;">All systems are running smoothly.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; animation: fadeInUp 0.6s ease-out 0.2s both;">
+            <a href="{{ url_for('warden_dashboard') }}" style="color: #ff006e; text-decoration: none; font-weight: 700; transition: var(--transition);">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

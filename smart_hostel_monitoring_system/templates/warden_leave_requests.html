@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="5">
+    <title>Leave Requests - Warden Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Particles */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 107, 107, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(78, 205, 196, 0.3) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Floating Background Shapes */
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float-random 15s ease-in-out infinite;
+        }
+
+        .shape-1 {
+            width: 100px;
+            height: 100px;
+            background: #4facfe;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            background: #667eea;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape-3 {
+            width: 80px;
+            height: 80px;
+            background: #00f2fe;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float-random {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, -20px) rotate(90deg); }
+            50% { transform: translate(-20px, 20px) rotate(180deg); }
+            75% { transform: translate(20px, 20px) rotate(270deg); }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #667eea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.6);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out backwards;
+        }
+
+        .stat-box:nth-child(1) { animation-delay: 0.2s; border-top: 5px solid #4facfe; }
+        .stat-box:nth-child(2) { animation-delay: 0.4s; border-top: 5px solid #10b981; }
+        .stat-box:nth-child(3) { animation-delay: 0.6s; border-top: 5px solid #f59e0b; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-box:hover::before {
+            left: 100%;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: 900;
+            color: #4facfe;
+            margin-bottom: 10px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .stat-box:nth-child(2) .stat-value { color: #10b981; }
+        .stat-box:nth-child(3) .stat-value { color: #f59e0b; }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 1s ease-out 0.8s backwards;
+            margin-bottom: 30px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section h2 {
+            font-size: 32px;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .section h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #667eea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 40px;
+            animation: scaleIn 0.5s ease-out backwards;
+            animation-delay: 1s;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table thead {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        table th {
+            padding: 18px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+
+        table td {
+            padding: 16px 18px;
+            border-bottom: 2px solid rgba(79, 172, 254, 0.1);
+            color: #333;
+        }
+
+        table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        table tbody tr:hover {
+            background: rgba(79, 172, 254, 0.05);
+            transform: translateX(5px);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 5px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 11px;
+        }
+
+        .request-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4facfe;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: scaleIn 0.5s ease-out backwards;
+        }
+
+        .request-card:nth-child(1) { animation-delay: 1.2s; }
+        .request-card:nth-child(2) { animation-delay: 1.3s; }
+        .request-card:nth-child(3) { animation-delay: 1.4s; }
+        .request-card:nth-child(4) { animation-delay: 1.5s; }
+
+        .request-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .request-card:hover::before {
+            left: 100%;
+        }
+
+        .request-card:hover {
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .request-card h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .request-card p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .request-card strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .empty-icon {
+            font-size: 100px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .empty-text {
+            color: white;
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease-out 1.6s backwards;
+        }
+
+        .back-link a {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .back-link a:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .section {
+                padding: 30px 20px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            table th, table td {
+                padding: 12px;
+            }
+
+            .badge {
+                padding: 4px 8px;
+                font-size: 10px;
+            }
+
+            .btn {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+
+            .request-card {
+                padding: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Shapes -->
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+
+    <div class="header">
+        <div class="header-content">
+            <a href="{{ url_for('warden_dashboard') }}" class="logo">
+                <span class="logo-icon">👮</span>
+                <span>Warden Portal</span>
+            </a>
+            <div class="header-actions">
+                <a href="{{ url_for('warden_logout') }}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Success Message Section -->
+        <div style="margin-bottom: 30px;">
+            {% for leave in leaves %}
+                {% if leave.parent_approval == 'Approved' and leave.admin_approval == 'Approved' %}
+                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 25px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);">
+                    <div style="text-align: center; color: white;">
+                        <h3 style="font-size: 1.5em; margin-bottom: 15px;">✅ Leave Approved!</h3>
+                        <p style="font-size: 1.1em; margin-bottom: 10px;"><strong>{{ leave.student_name }}</strong></p>
+                        <p style="font-size: 1em; margin-bottom: 10px;">📅 <strong>From:</strong> {{ leave.start_date }} <strong>To:</strong> {{ leave.end_date }}</p>
+                        <p style="font-size: 1em; margin-bottom: 15px;">📝 <strong>Purpose:</strong> {{ leave.reason }}</p>
+                        <p style="font-size: 0.9em; color: rgba(255,255,255,0.9);">✓ Parent Approved | ✓ Warden Approved</p>
+                        
+                        <!-- QR Code Display -->
+                        <div style="margin: 20px 0; display: flex; justify-content: center;">
+                            <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                                <img src="{{ url_for('api_generate_qr', leave_id=leave.id) }}" alt="Gate Pass QR Code" style="width: 200px; height: 200px; display: block;">
+                                <p style="color: #059669; font-size: 0.9em; margin-top: 10px; font-weight: 600;">Show this QR at the gate</p>
+                            </div>
+                        </div>
+                        
+                        <p style="font-size: 0.85em; color: rgba(255,255,255,0.8);">QR Code Generated - Ready for Gate Pass</p>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">📋 Total Requests</div>
+                <div class="stat-value">{{ leaves|length }}</div>
+            </div>
+            <div class="stat-box" style="border-top-color: #10b981;">
+                <div class="stat-label">✅ Approved</div>
+                <div class="stat-value" style="color: #10b981;">{{ leaves|selectattr('admin_approval', 'equalto', 'Approved')|list|length }}</div>
+            </div>
+            <div class="stat-box" style="border-top-color: #f59e0b;">
+                <div class="stat-label">⏳ Pending</div>
+                <div class="stat-value" style="color: #f59e0b;">{{ leaves|selectattr('admin_approval', 'equalto', 'Pending')|list|length }}</div>
+            </div>
+        </div>
+
+        <!-- Leave Requests Section -->
+        <div class="section">
+            <h2>📋 All Leave Requests</h2>
+
+            {% if leaves %}
+                <!-- Table View -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Reason</th>
+                                <th>Parent Approval</th>
+                                <th>Warden Approval</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in leaves %}
+                            <tr>
+                                <td>{{ leave.student_name }}</td>
+                                <td>{{ leave.start_date }}</td>
+                                <td>{{ leave.end_date }}</td>
+                                <td>{{ leave.reason }}</td>
+                                <td>
+                                    {% if leave.parent_approval == 'Approved' %}
+                                        <span class="badge badge-success">✅ Approved</span>
+                                    {% elif leave.parent_approval == 'Rejected' %}
+                                        <span class="badge badge-danger">❌ Rejected</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">⏳ Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if leave.admin_approval == 'Approved' %}
+                                        <span class="badge badge-success">✅ Approved</span>
+                                    {% elif leave.admin_approval == 'Rejected' %}
+                                        <span class="badge badge-danger">❌ Rejected</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">⏳ Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if leave.admin_approval == 'Pending' and leave.parent_approval == 'Approved' %}
+                                        <form method="POST" action="{{ url_for('warden_leave_approval', leave_id=leave.id) }}" style="display: inline;">
+                                            <button type="submit" name="approval" value="Approved" class="btn btn-success btn-sm">
+                                                ✅ Approve
+                                            </button>
+                                            <button type="submit" name="approval" value="Rejected" class="btn btn-sm" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; margin-left: 5px; box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);">
+                                                ❌ Reject
+                                            </button>
+                                        </form>
+                                    {% elif leave.admin_approval == 'Approved' %}
+                                        <span class="badge badge-success">✅ Done</span>
+                                    {% elif leave.admin_approval == 'Rejected' %}
+                                        <span class="badge badge-danger">❌ Rejected</span>
+                                    {% else %}
+                                        <span style="font-size: 12px; color: #666;">Awaiting Parent</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Details Section -->
+                <div style="margin-top: 40px;">
+                    <h3>📝 Request Details</h3>
+                    
+                    {% for leave in leaves %}
+                    <div class="request-card">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                            <div>
+                                <h4>Request #{{ leave.id }} - {{ leave.student_name }}</h4>
+                                <p><strong>Period:</strong> {{ leave.start_date }} to {{ leave.end_date }}</p>
+                                <p><strong>Reason:</strong> {{ leave.reason }}</p>
+                                <p><strong>Parent Approval:</strong> 
+                                    {% if leave.parent_approval == 'Approved' %}
+                                        <span class="badge badge-success">✅ Approved</span>
+                                    {% elif leave.parent_approval == 'Rejected' %}
+                                        <span class="badge badge-danger">❌ Rejected</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">⏳ Pending</span>
+                                    {% endif %}
+                                </p>
+                                <p><strong>Warden Approval:</strong> 
+                                    {% if leave.admin_approval == 'Approved' %}
+                                        <span class="badge badge-success">✅ Approved</span>
+                                    {% elif leave.admin_approval == 'Rejected' %}
+                                        <span class="badge badge-danger">❌ Rejected</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">⏳ Pending</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+
+                        {% if leave.admin_approval == 'Pending' and leave.parent_approval == 'Approved' %}
+                        <div class="action-buttons">
+                            <form method="POST" action="{{ url_for('warden_leave_approval', leave_id=leave.id) }}" style="display: inline;">
+                                <button type="submit" name="approval" value="Approved" class="btn btn-success btn-sm">
+                                    ✅ Approve
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('warden_leave_approval', leave_id=leave.id) }}" style="display: inline;">
+                                <button type="submit" name="approval" value="Rejected" class="btn btn-sm" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);">
+                                    ❌ Reject
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-text">No leave requests found</div>
+                <p style="color: rgba(255,255,255,0.8); font-size: 16px; margin-top: 10px;">There are currently no leave requests to review</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Back Link -->
+        <div class="back-link">
+            <a href="{{ url_for('warden_dashboard') }}">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

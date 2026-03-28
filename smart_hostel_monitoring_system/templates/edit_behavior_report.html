@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Behavior Report - Warden Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #764ba2;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-header {
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            font-size: 2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .student-info {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .student-info p {
+            margin: 5px 0;
+            color: #d0d0d0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #d0d0d0;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 5px;
+        }
+
+        .star {
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.2s;
+            opacity: 0.5;
+        }
+
+        .star:hover,
+        .star.active {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .rating-value {
+            color: #667eea;
+            font-weight: 600;
+            min-width: 30px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #d0d0d0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .error-message {
+            background: rgba(245, 87, 108, 0.2);
+            border: 1px solid #f5576c;
+            color: #ff9999;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #a0a0a0;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .form-container {
+                padding: 25px;
+            }
+
+            .form-header h1 {
+                font-size: 1.5em;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/warden/behavior-reports" class="back-link">← Back to Reports</a>
+
+        <div class="form-container">
+            <div class="form-header">
+                <h1>✏️ Edit Behavior Report</h1>
+            </div>
+
+            {% if error %}
+                <div class="error-message">{{ error }}</div>
+            {% endif %}
+
+            <div class="student-info">
+                <p><strong>Student:</strong> {{ report[2] }}</p>
+                <p><strong>Student ID:</strong> {{ report[1] }}</p>
+            </div>
+
+            <form method="POST">
+                <div class="form-group">
+                    <label for="title">Report Title *</label>
+                    <input type="text" id="title" name="title" required value="{{ report[3] }}">
+                    <div class="help-text">Brief title summarizing the behavior report</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="behavior_category">Behavior Category *</label>
+                    <select id="behavior_category" name="behavior_category" required>
+                        <option value="">Select a category</option>
+                        <option value="Academic" {% if report[5] == 'Academic' %}selected{% endif %}>Academic Performance</option>
+                        <option value="Discipline" {% if report[5] == 'Discipline' %}selected{% endif %}>Discipline & Conduct</option>
+                        <option value="Attendance" {% if report[5] == 'Attendance' %}selected{% endif %}>Attendance & Punctuality</option>
+                        <option value="Social" {% if report[5] == 'Social' %}selected{% endif %}>Social Behavior</option>
+                        <option value="Hostel" {% if report[5] == 'Hostel' %}selected{% endif %}>Hostel Rules Compliance</option>
+                        <option value="Participation" {% if report[5] == 'Participation' %}selected{% endif %}>Participation & Engagement</option>
+                        <option value="Other" {% if report[5] == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                    <div class="help-text">Select the category that best describes this report</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" name="description" required>{{ report[4] }}</textarea>
+                    <div class="help-text">Detailed description of the behavior or incident</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Rating *</label>
+                    <div class="rating-group">
+                        <div class="rating-stars" id="ratingStars">
+                            <span class="star" data-value="1">⭐</span>
+                            <span class="star" data-value="2">⭐</span>
+                            <span class="star" data-value="3">⭐</span>
+                            <span class="star" data-value="4">⭐</span>
+                            <span class="star" data-value="5">⭐</span>
+                        </div>
+                        <input type="hidden" id="rating" name="rating" value="{{ report[6] }}">
+                        <span class="rating-value"><span id="ratingText">{{ report[6] }}</span>/5</span>
+                    </div>
+                    <div class="help-text">Rate the behavior from 1 (Poor) to 5 (Excellent)</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-submit">✓ Update Report</button>
+                    <a href="/warden/behavior-reports" class="btn btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('rating');
+        const ratingText = document.getElementById('ratingText');
+
+        function updateStars(value) {
+            stars.forEach(s => {
+                if (s.dataset.value <= value) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+        }
+
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const value = this.dataset.value;
+                ratingInput.value = value;
+                ratingText.textContent = value;
+                updateStars(value);
+            });
+
+            star.addEventListener('mouseover', function() {
+                const value = this.dataset.value;
+                stars.forEach(s => {
+                    if (s.dataset.value <= value) {
+                        s.style.opacity = '1';
+                    } else {
+                        s.style.opacity = '0.5';
+                    }
+                });
+            });
+        });
+
+        document.getElementById('ratingStars').addEventListener('mouseout', function() {
+            const currentValue = ratingInput.value;
+            stars.forEach(s => {
+                if (s.dataset.value <= currentValue) {
+                    s.style.opacity = '1';
+                } else {
+                    s.style.opacity = '0.5';
+                }
+            });
+        });
+
+        // Set initial rating display
+        const initialRating = ratingInput.value;
+        updateStars(initialRating);
+    </script>
+</body>
+</html>

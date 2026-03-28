@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchman QR Scanner - Gate Pass Verification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium-extended.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .scanner-container {
+            width: 100%;
+            max-width: 600px;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .scanner-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(255, 0, 110, 0.2);
+            border: 2px solid rgba(255, 0, 110, 0.1);
+        }
+
+        .scanner-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--dark);
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        .scanner-subtitle {
+            font-size: 14px;
+            color: var(--gray-dark);
+            text-align: center;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .scanner-section {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(0, 217, 255, 0.05) 100%);
+            border: 2px dashed #00d9ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .camera-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        .scanner-label {
+            font-size: 13px;
+            color: var(--gray-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        #qr-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid rgba(255, 0, 110, 0.2);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: var(--white);
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        #qr-input:focus {
+            outline: none;
+            border-color: #ff006e;
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.2);
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: var(--gray-dark);
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ff006e 0%, #00d9ff 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 15px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(0, 217, 255, 0.05) 100%);
+            border-left: 4px solid #00d9ff;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #ff006e;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+
+        .back-link a:hover {
+            color: #00d9ff;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #00f5a0;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .scanner-card {
+                padding: 20px;
+            }
+
+            .scanner-title {
+                font-size: 22px;
+            }
+
+            .camera-icon {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanner-container">
+        <div class="scanner-card">
+            <h1 class="scanner-title">🔐 Gate Pass Scanner</h1>
+            <p class="scanner-subtitle"><span class="status-indicator"></span>Ready to Scan</p>
+
+            <form method="POST" action="{{ url_for('watchman_scan_qr') }}">
+                <div class="scanner-section">
+                    <div class="camera-icon">📱</div>
+                    <div class="scanner-label">Scan QR Code or Enter Leave ID</div>
+                    <input 
+                        type="text" 
+                        id="qr-input" 
+                        name="qr_code" 
+                        placeholder="Scan QR code here or enter Leave ID..."
+                        autofocus
+                        required
+                    >
+                    <p class="input-hint">💡 Use your phone camera or QR scanner app to scan the gate pass QR code</p>
+                </div>
+
+                <button type="submit" class="submit-btn">✓ Verify Gate Pass</button>
+            </form>
+
+            <div class="info-box">
+                <div class="info-item">
+                    <strong>📋 How to Use:</strong>
+                </div>
+                <div class="info-item">
+                    1️⃣ Student shows QR code on their phone
+                </div>
+                <div class="info-item">
+                    2️⃣ Scan the QR code using your phone camera
+                </div>
+                <div class="info-item">
+                    3️⃣ System verifies gate pass automatically
+                </div>
+                <div class="info-item">
+                    4️⃣ You'll see "GATE PASS APPROVED" message
+                </div>
+                <div class="info-item">
+                    5️⃣ Student can exit the hostel
+                </div>
+            </div>
+
+            <div class="back-link">
+                <a href="{{ url_for('warden_dashboard') }}">← Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-focus on input
+        document.getElementById('qr-input').focus();
+
+        // Auto-submit form when QR code is scanned
+        // Use 'input' event for better compatibility with phone cameras
+        document.getElementById('qr-input').addEventListener('input', function() {
+            // Add visual feedback when QR is scanned
+            if (this.value.length > 0) {
+                this.style.borderColor = '#00f5a0';
+            }
+            
+            // Auto-submit when QR code is detected (length > 5 characters)
+            if (this.value.length > 5) {
+                // Small delay to ensure all characters are captured
+                setTimeout(() => {
+                    if (this.value.length > 5) {
+                        this.form.submit();
+                    }
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
