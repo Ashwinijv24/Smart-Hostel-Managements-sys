@@ -2,26 +2,4 @@ Flask
 Werkzeug
 qrcode[pil]
 Pillow
-
-
-URL: http://localhost:5000/warden-login
-Username: admin
-Password: admin123
-
-
-URL: http://localhost:5000/login
-Student ID: STU001
-Email: john@example.com
-Password: password123
-Name: John Doe
-Department: Computer Science
-Room: 101
-
-
-URL: http://localhost:5000/parent-login
-Parent ID: PAR001
-Email: jane@example.com
-Password: password123
-Name: Jane Doe
-Phone: 9876543210
-Linked Student: STU001 (John Doe)
+gunicorn
